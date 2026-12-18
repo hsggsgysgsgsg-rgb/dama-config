@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>لوحة الأرقام — دامة تركية</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--card2:#20242e;--line:#2c313d;--tx:#eef0f4;--mut:#9aa3b2;--ac:#f0c040;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#ffb020}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px}
+body{padding:env(safe-area-inset-top,0) 0 0}
+.hide{display:none!important}
+h1{font-size:19px;margin:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header small{color:var(--mut);display:block;font-size:12px;margin-top:2px;word-break:break-all}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:9px 13px}
+button:active{opacity:.8}
+button.pri{background:var(--ac);color:#1a1a1a;border-color:var(--ac);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+#login{max-width:420px;margin:12vh auto 0;padding:0 18px;text-align:center}
+#login input{width:100%;margin:6px 0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;direction:ltr;text-align:left}
+#login button{width:100%;margin-top:8px;padding:12px}
+#lerr{color:var(--bad);min-height:22px;margin-top:10px;white-space:pre-line;font-size:14px}
+#app{padding:12px 12px 120px;max-width:720px;margin:0 auto}
+.banner{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:12px;font-size:14px;color:var(--mut);line-height:1.7}
+.banner b{color:var(--tx)}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details.sec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;font-weight:700;cursor:pointer}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"▾";color:var(--mut);margin-inline-start:6px}
+details.sec[open]>summary::after{content:"▴"}
+summary span{flex:1}
+em{font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+em.ok{background:rgba(62,207,142,.14);color:var(--ok)}
+em.off{background:rgba(255,176,32,.14);color:var(--warn)}
+.body{padding:0 12px 12px}
+.note{margin:0 0 10px;padding:9px 11px;border-radius:10px;background:var(--card2);color:var(--mut);font-size:13px;line-height:1.7}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.fs{display:flex;gap:8px;flex-shrink:0}
+.f{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut)}
+.f:only-child span:empty{display:none}
+input[type=number]{width:78px;padding:9px 6px;text-align:center;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:inherit;font-size:16px}
+input[type=number].dirty{border-color:var(--ac);background:rgba(240,192,64,.1)}
+input[type=number].bad{border-color:var(--bad);background:rgba(255,107,107,.12)}
+.bulk{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 10px;padding:10px;border-radius:10px;background:var(--card2);font-size:13px;color:var(--mut)}
+.bulk input[type=number]{width:64px;padding:7px 4px}
+.bulk button{padding:7px 11px;font-size:13px}
+.search{width:100%;padding:10px;margin:0 0 8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:inherit}
+#bar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0));display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:9}
+#bar.on{border-top-color:var(--ac)}
+#cnt{font-size:14px;color:var(--mut)}
+#bar.on #cnt{color:var(--ac)}
+.bak{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#000d;color:#fff;padding:11px 16px;border-radius:12px;z-index:20;max-width:90%;text-align:center;font-size:14px}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <h1>لوحة أرقام دامة تركية</h1>
+  <p style="color:var(--mut);font-size:14px">للمشرفين فقط</p>
+  <input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
+  <input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password">
+  <button id="lbtn" class="pri">دخول</button>
+  <button id="gbtn">الدخول بحساب جوجل</button>
+  <div id="lerr"></div>
+</section>
+
+<section id="app" class="hide">
+  <header>
+    <div><h1>لوحة الأرقام</h1><small id="who"></small></div>
+    <button id="out">خروج</button>
+  </header>
+  <div style="height:12px"></div>
+  <div class="banner" id="info"></div>
+  <div id="secs"></div>
+  <details class="sec" id="tools">
+    <summary><span>أدوات ونسخ احتياطية</span></summary>
+    <div class="body">
+      <p class="note">كل نشر يحفظ نسخة من الإعدادات السابقة على هذا الجهاز (آخر 5). الاسترجاع يضعها في الشاشة، ثم تضغط نشر لتطبيقها.</p>
+      <div class="tools"><button id="copy">نسخ الإعدادات كنص JSON</button><button id="reload">إعادة التحميل من الخادم</button></div>
+      <div id="baks"></div>
+    </div>
+  </details>
+</section>
+
+<div id="bar" class="hide"><span id="cnt"></span><button id="pub" class="pri" disabled>💾 نشر التغييرات</button></div>
+
+<script>
+(function(){
+var sets=[
+ ['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'],
+ ['https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js','https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js','https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-database-compat.min.js']
+];
+function load(urls,i,ok,fail){
+  if(i>=urls.length)return ok();
+  var el=document.createElement('script');el.src=urls[i];
+  el.onload=function(){load(urls,i+1,ok,fail)};
+  el.onerror=fail;
+  document.head.appendChild(el);
+}
+function run(){
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',run);return}
+  window.startApp();
+}
+function attempt(n){
+  if(n>=sets.length){
+    document.addEventListener('DOMContentLoaded',function(){
+      document.getElementById('lerr').textContent='تعذر تحميل مكتبة Firebase. تأكد من الإنترنت، وأوقف VPN أو مانع الإعلانات، ثم حدّث الصفحة.';
+    });
+    return;
+  }
+  load(sets[n],0,run,function(){attempt(n+1)});
+}
+attempt(0);
+})();
+</script>
+
+<script>
+window.startApp=function(){
+const firebaseConfig={
+  apiKey:"AIzaSyANzhV9f_IhvPXWW7gz4cTgsL0w4BUqWWo",
+  authDomain:"nishwan45-70b05.firebaseapp.com",
+  databaseURL:"https://nishwan45-70b05-default-rtdb.firebaseio.com",
+  projectId:"nishwan45-70b05",
+  appId:"1:819793187987:web:5aef4350f2da618ba52966"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.database();
+const $=id=>document.getElementById(id);
+const DEFAULTS={"_readme": "ملف الإعدادات المركزي لدامة تركية. الأرقام مأخوذة من ملف index الذي أرسلته (النسخة index__3_). أي رقم عليه علامة (مقترح) أنا وضعته للتجربة وليس موجوداً في اللعبة الآن.", "version": 2, "rewards": {"_note": "نقاط/نقود كل مباراة كما هي في اللعبة الآن. مباريات الأصدقاء = 0.", "ai": {"easy": {"label": "مبتدئ", "win": 5, "draw": 3, "loss": 0, "matchSeconds": 300}, "medium": {"label": "لاعب", "win": 10, "draw": 5, "loss": 0, "matchSeconds": 420}, "hard": {"label": "محترف", "win": 15, "draw": 8, "loss": 0, "matchSeconds": 600}, "elite": {"label": "خبير", "win": 20, "draw": 10, "loss": 0, "matchSeconds": 420, "_note": "موجود في الكود (مستويات الأوفلاين)"}, "legend": {"label": "أسطورة", "win": 25, "draw": 12, "loss": 0, "matchSeconds": 600, "_note": "موجود في الكود (مستويات الأوفلاين)"}}, "online": {"win": 25, "draw": 13, "loss": 0, "matchSecondsPerPlayer": 600}, "friendMatch": {"win": 0, "draw": 0, "loss": 0}, "trophies": {"_note": "(مقترح) الكؤوس غير موجودة في اللعبة الآن. للأونلاين فقط.", "win": 10, "draw": 0, "loss": -5}}, "antiCheat": {"_note": "(مقترح) الحد الأدنى مبني على سجل اختباركم: أقل فوز عادي 57 حركة و158 ثانية ضد الذكاء المتوسط.", "minMovesToWin": 35, "minSecondsToWin": 90, "noRewardOnWithdrawal": true, "sessionOneTimeUse": true, "dailyCapCoins": 300, "dailyCapTrophies": 100, "maxTrophiesPerSameOpponentPerDay": 30, "currentGameShortMatchRule": {"_note": "موجود الآن: مباراة أقل من 6 حركات لا تُحسب للمهمات", "minMovesForMissions": 6}, "dailyCapMissionCoins": 150}, "pointsQueue": {"_note": "الوضع الحالي سبب التأخير: نقاط الفوز على الذكاء تدخل طابور في جهاز اللاعب وتُكتب 25 نقطة كحد أقصى كل 5 دقائق. هذا الذي سيلغيه الـWorker.", "maxPerFlush": 25, "flushSeconds": 305}, "levels": {"winsPerLevel": 5, "maxLevel": 100, "aiWinsCountAsHalf": true, "_note": "المستوى = فوزات الأونلاين + نصف فوزات الذكاء، وكل 5 فوزات مستوى. إطار مجاني كل 10 مستويات.", "freeFrameEveryLevels": 10}, "cycles": {"onlineLeagueHours": 100, "duelLeagueHours": 24, "loginLockMinutes": 60}, "missions": {"visibleAtOnce": 5, "list": [{"id": 1, "label": "العب 3 مباريات ضد الكمبيوتر", "kind": "playAI", "goal": 3, "reward": 15}, {"id": 2, "label": "كُل 20 قطعة من الخصم", "kind": "eat", "goal": 20, "reward": 15}, {"id": 3, "label": "فُز مرتين ضد AI سهل", "kind": "winAI", "goal": 2, "reward": 15, "minAiLevel": 1}, {"id": 4, "label": "حوّل 2 قطعة إلى دامة", "kind": "promo", "goal": 2, "reward": 15}, {"id": 5, "label": "العب 2 مباراة أونلاين", "kind": "playOn", "goal": 2, "reward": 15}, {"id": 6, "label": "اعمل أكل متعدد (3 قطع فأكثر بحركة وحدة) مرتين", "kind": "multi", "goal": 2, "reward": 15, "multiCaptureSize": 3}, {"id": 7, "label": "فُز 3 مرات ضد AI سهل", "kind": "winAI", "goal": 3, "reward": 15, "minAiLevel": 1}, {"id": 8, "label": "فُز مرتين ضد AI متوسط", "kind": "winAI", "goal": 2, "reward": 20, "minAiLevel": 2}, {"id": 9, "label": "العب 5 مباريات أونلاين", "kind": "playOn", "goal": 5, "reward": 15}, {"id": 10, "label": "حوّل 5 قطع إلى دامة", "kind": "promo", "goal": 5, "reward": 20}, {"id": 11, "label": "كُل 40 قطعة من الخصم", "kind": "eat", "goal": 40, "reward": 20}, {"id": 12, "label": "فُز مرتين أونلاين", "kind": "winOn", "goal": 2, "reward": 20}, {"id": 13, "label": "فُز 4 مرات ضد AI متوسط", "kind": "winAI", "goal": 4, "reward": 20, "minAiLevel": 2}, {"id": 14, "label": "فُز مرتين ورا بعض ضد AI متوسط", "kind": "stAI", "goal": 2, "reward": 20, "minAiLevel": 2}, {"id": 15, "label": "فُز 3 مرات أونلاين", "kind": "winOn", "goal": 3, "reward": 20}, {"id": 16, "label": "فُز مرتين ضد AI صعب", "kind": "winAI", "goal": 2, "reward": 20, "minAiLevel": 3}, {"id": 17, "label": "اعمل أكل متعدد (4 قطع فأكثر) 3 مرات", "kind": "multi", "goal": 3, "reward": 20, "multiCaptureSize": 4}, {"id": 18, "label": "فُز مرتين وأنت محتفظ بـ 5 قطع على الأقل في كل مباراة", "kind": "keep", "goal": 2, "reward": 20}, {"id": 19, "label": "فُز 3 مرات ضد AI صعب", "kind": "winAI", "goal": 3, "reward": 25, "minAiLevel": 3}, {"id": 20, "label": "فُز 5 مرات أونلاين", "kind": "winOn", "goal": 5, "reward": 25}, {"id": 21, "label": "فُز 3 مرات ورا بعض أونلاين", "kind": "stOn", "goal": 3, "reward": 25}, {"id": 22, "label": "فُز 3 مرات ورا بعض ضد AI صعب", "kind": "stAI", "goal": 3, "reward": 25, "minAiLevel": 3}, {"id": 23, "label": "فُز 5 مرات ضد AI صعب", "kind": "winAI", "goal": 5, "reward": 25, "minAiLevel": 3}, {"id": 24, "label": "فُز 5 مرات ورا بعض ضد AI صعب بدون ولا خسارة", "kind": "stAI", "goal": 5, "reward": 25, "minAiLevel": 3}]}, "shop": {"titles": [{"id": "t1", "label": "قاهر الملوك", "price": 450}, {"id": "t2", "label": "الذيب التركي", "price": 400}, {"id": "t3", "label": "سلطان الدامة", "price": 500}, {"id": "t4", "label": "الملك الذي لا يُهزم", "price": 500}, {"id": "t5", "label": "شبح الرقعة", "price": 350}, {"id": "t6", "label": "إمبراطور الدامة", "price": 500}, {"id": "t7", "label": "صقر الدامة", "price": 300}, {"id": "t8", "label": "عبقري الرقعة", "price": 350}, {"id": "t9", "label": "الزعيم", "price": 300}, {"id": "t10", "label": "العبقري الغامض", "price": 400}, {"id": "t11", "label": "الخصم المرعب", "price": 450}], "boardThemes": [{"id": "bw", "label": "أبيض وأسود معًا", "price": 700}, {"id": "red", "label": "أحمر", "price": 350}, {"id": "blue", "label": "أزرق", "price": 290}, {"id": "skyblue", "label": "أزرق سماوي", "price": 290}, {"id": "green", "label": "أخضر", "price": 290}, {"id": "silver", "label": "فضي رمادي", "price": 100}, {"id": "wood", "label": "خشبي أصلي (افتراضي)", "price": 0}], "flags": [{"id": "AR", "label": "الأرجنتين", "price": 300}, {"id": "AE", "label": "الإمارات", "price": 499}, {"id": "BH", "label": "البحرين", "price": 499}, {"id": "BR", "label": "البرازيل", "price": 200}, {"id": "FR", "label": "فرنسا", "price": 50}, {"id": "IQ", "label": "العراق", "price": 750}, {"id": "IR", "label": "إيران", "price": 350}, {"id": "JO", "label": "الأردن", "price": 500}, {"id": "QA", "label": "قطر", "price": 500}, {"id": "PT", "label": "البرتغال", "price": 400}, {"id": "SA", "label": "السعودية", "price": 750}, {"id": "SD", "label": "السودان", "price": 70}, {"id": "SY", "label": "سوريا", "price": 80}, {"id": "TR", "label": "تركيا", "price": 500}, {"id": "TN", "label": "تونس", "price": 400}, {"id": "ES", "label": "إسبانيا", "price": 100}, {"id": "PS", "label": "فلسطين", "price": 499}, {"id": "YE", "label": "اليمن", "price": 500}, {"id": "DZ", "label": "الجزائر", "price": 450}, {"id": "EG", "label": "مصر", "price": 500}, {"id": "KW", "label": "الكويت", "price": 600}, {"id": "LB", "label": "لبنان", "price": 450}, {"id": "LY", "label": "ليبيا", "price": 350}, {"id": "MA", "label": "المغرب", "price": 500}, {"id": "MR", "label": "موريتانيا", "price": 250}, {"id": "OM", "label": "عُمان", "price": 600}, {"id": "SO", "label": "الصومال", "price": 250}, {"id": "DJ", "label": "جيبوتي", "price": 200}, {"id": "KM", "label": "جزر القمر", "price": 200}, {"id": "US", "label": "أمريكا", "price": 700}, {"id": "GB", "label": "بريطانيا", "price": 650}, {"id": "DE", "label": "ألمانيا", "price": 600}, {"id": "IT", "label": "إيطاليا", "price": 500}, {"id": "NL", "label": "هولندا", "price": 400}, {"id": "BE", "label": "بلجيكا", "price": 350}, {"id": "RU", "label": "روسيا", "price": 550}, {"id": "CN", "label": "الصين", "price": 550}, {"id": "JP", "label": "اليابان", "price": 600}, {"id": "KR", "label": "كوريا الجنوبية", "price": 450}, {"id": "IN", "label": "الهند", "price": 400}, {"id": "PK", "label": "باكستان", "price": 350}, {"id": "MX", "label": "المكسيك", "price": 400}, {"id": "CO", "label": "كولومبيا", "price": 300}, {"id": "UY", "label": "الأوروغواي", "price": 300}, {"id": "CA", "label": "كندا", "price": 400}, {"id": "AU", "label": "أستراليا", "price": 400}, {"id": "SE", "label": "السويد", "price": 300}, {"id": "HR", "label": "كرواتيا", "price": 250}, {"id": "NG", "label": "نيجيريا", "price": 300}, {"id": "GH", "label": "غانا", "price": 250}, {"id": "SN", "label": "السنغال", "price": 250}, {"id": "CM", "label": "الكاميرون", "price": 250}, {"id": "ID", "label": "إندونيسيا", "price": 350}, {"id": "MY", "label": "ماليزيا", "price": 300}, {"id": "GR", "label": "اليونان", "price": 300}, {"id": "CH", "label": "سويسرا", "price": 400}], "frames": [{"id": "lvl10", "label": "إطار المستوى 10 (مجاني)", "price": 0, "unlockLevel": 10}, {"id": "lvl20", "label": "إطار المستوى 20 (مجاني)", "price": 0, "unlockLevel": 20}, {"id": "lvl30", "label": "إطار المستوى 30 (مجاني)", "price": 0, "unlockLevel": 30}, {"id": "lvl40", "label": "إطار المستوى 40 (مجاني)", "price": 0, "unlockLevel": 40}, {"id": "lvl50", "label": "إطار المستوى 50 (مجاني)", "price": 0, "unlockLevel": 50}, {"id": "lvl60", "label": "إطار المستوى 60 (مجاني)", "price": 0, "unlockLevel": 60}, {"id": "lvl70", "label": "إطار المستوى 70 (مجاني)", "price": 0, "unlockLevel": 70}, {"id": "lvl80", "label": "إطار المستوى 80 (مجاني)", "price": 0, "unlockLevel": 80}, {"id": "lvl90", "label": "إطار المستوى 90 (مجاني)", "price": 0, "unlockLevel": 90}, {"id": "lvl100", "label": "إطار المستوى 100 (مجاني)", "price": 0, "unlockLevel": 100}], "_framesNote": "في ملف index هذا لا يوجد إطارات للبيع (الأفعى والأسد والطاووس وإطارات اليمن والعراق للأدمن غير موجودة في هذه النسخة)، فلم أضعها."}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const KEYNAMES={win:'فوز',draw:'تعادل',loss:'خسارة',price:'السعر',reward:'المكافأة',
+  minMovesToWin:'أقل عدد حركات للفوز',minSecondsToWin:'أقل مدة للفوز (ثانية)',
+  dailyCapCoins:'سقف نقاط المباريات اليومي',dailyCapMissionCoins:'سقف نقاط المهمات اليومي',
+  dailyCapTrophies:'سقف الكؤوس اليومي',maxTrophiesPerSameOpponentPerDay:'أقصى كؤوس ضد نفس الخصم يوميًا'};
+const SECNAMES={trophies:'الكؤوس',online:'الأونلاين',antiCheat:'الحماية'};
+let me=null,cfg=null,orig={},hasRemote=false;
+
+function toast(t){const o=$('toast');if(o)o.remove();const d=document.createElement('div');d.id='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+
+// ===== أدوات المسارات والمقارنة =====
+function get(p){return p.reduce((o,k)=>o==null?o:o[k],cfg)}
+function set(p,v){let o=cfg;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=v}
+function flat(o,pre,out){
+  if(o!==null&&typeof o==='object'){for(const k of Object.keys(o))flat(o[k],pre.concat(k),out)}
+  else out.push([pre,o]);
+  return out;
+}
+function mapOf(o){const m=new Map();if(o)flat(o,[],[]).forEach(function(e){m.set(e[0].join('/'),e[1])});return m}
+function same(a,b){return a===b||(typeof a==='number'&&typeof b==='number'&&a!==a&&b!==b)}
+function diffs(){
+  const a=mapOf(orig),b=mapOf(cfg),out=[];
+  b.forEach(function(v,k){if(!a.has(k)||a.get(k)!==v)out.push(k)});
+  return out;
+}
+function describe(k){
+  const p=k.split('/');let o=cfg;const name=[];
+  for(let i=0;i<p.length;i++){
+    o=o==null?o:o[p[i]];
+    if(SECNAMES[p[i]]&&i<p.length-1)name.push(SECNAMES[p[i]]);
+    if(o&&typeof o==='object'&&o.label&&i<p.length-1)name.push(o.label);
+  }
+  name.push(KEYNAMES[p[p.length-1]]||p[p.length-1]);
+  return name.join(' · ');
+}
+
+// ===== بناء الحقول =====
+function inp(p,opts){
+  opts=opts||{};
+  const i=document.createElement('input');
+  i.type='number';i.inputMode='numeric';i.step='1';
+  if(!opts.neg)i.min='0';
+  i.dataset.p=JSON.stringify(p);
+  i.value=get(p);
+  i.oninput=function(){set(p,i.value===''?NaN:Math.round(Number(i.value)));refresh()};
+  return i;
+}
+function field(lab,p,opts){
+  const w=document.createElement('label');w.className='f';
+  const s=document.createElement('span');s.textContent=lab;
+  w.append(s,inp(p,opts));return w;
+}
+function row(title,fields){
+  const r=document.createElement('div');r.className='row';
+  const t=document.createElement('div');t.className='t';t.textContent=title;t.title=title;
+  const f=document.createElement('div');f.className='fs';
+  fields.forEach(function(x){f.append(x)});
+  r.append(t,f);return r;
+}
+function syncInputs(){
+  document.querySelectorAll('input[data-p]').forEach(function(i){i.value=get(JSON.parse(i.dataset.p))});
+  refresh();
+}
+function mk(txt,fn){const b=document.createElement('button');b.type='button';b.textContent=txt;b.onclick=fn;return b}
+function bulk(p,key){
+  const w=document.createElement('div');w.className='bulk';
+  const pc=document.createElement('input');pc.type='number';pc.value=10;pc.min='1';pc.max='500';pc.inputMode='numeric';
+  const sv=document.createElement('input');sv.type='number';sv.value=0;sv.min='0';sv.inputMode='numeric';
+  function each(fn){const L=get(p);if(!Array.isArray(L))return;L.forEach(function(it){if(it&&typeof it[key]==='number'&&!it.adminOnly)it[key]=Math.max(0,Math.round(fn(it[key])))});syncInputs()}
+  w.append(document.createTextNode('الكل بنسبة'),pc,document.createTextNode('%'),
+    mk('رفع',function(){const x=Number(pc.value)||0;each(function(v){return v*(1+x/100)})}),
+    mk('خفض',function(){const x=Number(pc.value)||0;each(function(v){return v*(1-x/100)})}),
+    document.createTextNode(' | ثبّت الكل على'),sv,
+    mk('تثبيت',function(){const x=Math.max(0,Math.round(Number(sv.value)||0));each(function(){return x})}));
+  return w;
+}
+
+// ===== عرض الأقسام =====
+function render(){
+  const open=new Set(Array.from(document.querySelectorAll('details.sec[open]')).map(function(d){return d.id}));
+  const host=$('secs');host.innerHTML='';
+  function add(id,title,badge,cls,note,build){
+    const d=document.createElement('details');d.className='sec';d.id=id;if(open.has(id))d.open=true;
+    const s=document.createElement('summary');
+    const t=document.createElement('span');t.textContent=title;
+    const b=document.createElement('em');b.className=cls;b.textContent=badge;
+    s.append(t,b);d.append(s);
+    const body=document.createElement('div');body.className='body';
+    if(note){const n=document.createElement('p');n.className='note';n.textContent=note;body.append(n)}
+    build(body);d.append(body);host.append(d);
+  }
+  const R=cfg.rewards||{};
+  if(R.ai)add('s-ai','مكافآت الفوز على الذكاء','يعمل الآن','ok','نقاط تُضاف فورًا بعد المباراة. تتغير خلال دقيقة من النشر.',function(b){
+    ['easy','medium','hard','elite','legend'].forEach(function(k){
+      const x=R.ai[k];if(!x)return;
+      b.append(row(x.label||k,[field('فوز',['rewards','ai',k,'win']),field('تعادل',['rewards','ai',k,'draw'])]));
+    });
+  });
+  if(R.online)add('s-on','مكافآت الأونلاين','للعرض فقط','off','توزيع نقاط الأونلاين الآن يتم بسكربت GitHub وفيه أرقامه الخاصة (25 و13). هذه الأرقام لا تغيّره حتى نربط السكربت بالإعدادات.',function(b){
+    b.append(row('أونلاين',[field('فوز',['rewards','online','win']),field('تعادل',['rewards','online','draw'])]));
+  });
+  if(R.trophies)add('s-tr','الكؤوس','غير مفعّل بعد','off','الكؤوس تنتظر المرحلة الثانية (التحقق من الحركات). الأرقام محفوظة لكن لا تؤثر الآن.',function(b){
+    b.append(row('كؤوس المباراة',[field('فوز',['rewards','trophies','win']),field('تعادل',['rewards','trophies','draw']),field('خسارة',['rewards','trophies','loss'],{neg:true})]));
+  });
+  if(cfg.antiCheat)add('s-ac','الحماية من الغش','يعمل الآن','ok','الحد الأدنى يُطبَّق على كل فوز أو تعادل ضد الذكاء. لو رفعتموه كثيرًا قد يُرفض لاعب حقيقي.',function(b){
+    ['minMovesToWin','minSecondsToWin','dailyCapCoins','dailyCapMissionCoins','dailyCapTrophies','maxTrophiesPerSameOpponentPerDay'].forEach(function(k){
+      if(typeof cfg.antiCheat[k]==='number')b.append(row(KEYNAMES[k],[field('',['antiCheat',k])]));
+    });
+  });
+  const M=cfg.missions&&cfg.missions.list;
+  if(Array.isArray(M))add('s-ms','مكافآت المهمات ('+M.length+')','يعمل الآن','ok','المكافأة التي يستلمها اللاعب. اللعبة تعرض الرقم الجديد عند فتحها.',function(b){
+    b.append(bulk(['missions','list'],'reward'));
+    M.forEach(function(m,i){b.append(row('#'+m.id+' '+m.label,[field('',['missions','list',i,'reward'])]))});
+  });
+  const S=cfg.shop||{};
+  function shop(id,title,key,withSearch){
+    const L=S[key];if(!Array.isArray(L))return;
+    add(id,title+' ('+L.length+')','يعمل الآن','ok','السعر بالنقاط. يظهر الجديد للاعبين عند فتح اللعبة.',function(b){
+      b.append(bulk(['shop',key],'price'));
+      let q=null;
+      if(withSearch){q=document.createElement('input');q.className='search';q.placeholder='ابحث بالاسم';b.append(q)}
+      const rows=[];
+      L.forEach(function(x,i){const r=row(x.label,[field('',['shop',key,i,'price'])]);r.dataset.n=x.label;rows.push(r);b.append(r)});
+      if(q)q.oninput=function(){const s=q.value.trim();rows.forEach(function(r){r.classList.toggle('hide',!!s&&r.dataset.n.indexOf(s)<0)})};
+    });
+  }
+  shop('s-ti','أسعار الألقاب','titles');
+  shop('s-th','أسعار ألوان الرقعة','boardThemes');
+  shop('s-fl','أسعار الأعلام','flags',true);
+}
+
+function refresh(){
+  const a=mapOf(orig);
+  document.querySelectorAll('input[data-p]').forEach(function(i){
+    const p=JSON.parse(i.dataset.p),k=p.join('/'),v=get(p);
+    i.classList.toggle('dirty',!a.has(k)||a.get(k)!==v);
+    i.classList.toggle('bad',typeof v==='number'&&!isFinite(v));
+  });
+  const n=diffs().length;
+  $('pub').disabled=!n;
+  $('pub').textContent=hasRemote?'💾 نشر التغييرات':'💾 نشر لأول مرة';
+  $('cnt').textContent=n?(hasRemote?n+' تغيير غير منشور':'جاهز للنشر لأول مرة'):'لا توجد تغييرات';
+  $('bar').classList.toggle('on',n>0);
+}
+
+// ===== التحميل والنشر =====
+function fill(t,d){
+  Object.keys(d).forEach(function(k){
+    if(t[k]===undefined)t[k]=clone(d[k]);
+    else if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&t[k]&&typeof t[k]==='object')fill(t[k],d[k]);
+  });
+}
+async function loadCfg(){
+  const s=await db.ref('config').once('value');
+  const v=s.val();
+  if(v){hasRemote=true;orig=clone(v);cfg=clone(v);fill(cfg,DEFAULTS);
+    $('info').innerHTML='الأرقام هنا هي المنشورة الآن. الحقل الذي يتغير يتلوّن بالأصفر، وبعد المراجعة اضغط <b>نشر</b>.';}
+  else{hasRemote=false;orig={};cfg=clone(DEFAULTS);
+    $('info').innerHTML='<b>لم تُنشر إعدادات بعد.</b> الأرقام أدناه هي القيم الأولية من لعبتكم. راجعوها ثم اضغطوا <b>نشر لأول مرة</b>.';}
+  render();refresh();renderBaks();
+}
+function baks(){try{return JSON.parse(localStorage.getItem('dmCfgBak')||'[]')}catch(e){return[]}}
+function renderBaks(){
+  const h=$('baks');h.innerHTML='';
+  baks().forEach(function(b,i){
+    const r=document.createElement('div');r.className='bak';
+    const s=document.createElement('span');s.textContent=new Date(b.t).toLocaleString('ar');
+    r.append(s,mk('استرجع',function(){cfg=clone(b.cfg);fill(cfg,DEFAULTS);render();refresh();toast('وُضعت النسخة في الشاشة. اضغط نشر لتطبيقها')}));
+    h.append(r);
+  });
+  if(!h.children.length)h.textContent='لا توجد نسخ بعد.';
+}
+$('pub').onclick=async function(){
+  const b=mapOf(cfg);
+  const badKeys=[];b.forEach(function(v,k){if(typeof v==='number'&&(!isFinite(v)||(v<0&&!/trophies\/loss$/.test(k))))badKeys.push(k)});
+  if(badKeys.length){toast('يوجد حقل فارغ أو رقم غير صحيح');const el=document.querySelector('input.bad');if(el){const d=el.closest('details');if(d)d.open=true;el.scrollIntoView({block:'center'})}return}
+  const a=mapOf(orig),ch=diffs().filter(function(k){return typeof b.get(k)==='number'});
+  let msg=hasRemote?('تنشر '+ch.length+' تغييرًا:\n'):'تنشر الإعدادات الأولية لأول مرة.\n';
+  if(hasRemote)ch.slice(0,12).forEach(function(k){msg+='\n• '+describe(k)+': '+(a.has(k)?a.get(k):'—')+' ← '+b.get(k)});
+  if(hasRemote&&ch.length>12)msg+='\n… و'+(ch.length-12)+' آخر';
+  if(!confirm(msg+'\n\nمتأكد؟'))return;
+  $('pub').disabled=true;
+  try{
+    if(hasRemote){const bk=baks();bk.unshift({t:Date.now(),cfg:orig});localStorage.setItem('dmCfgBak',JSON.stringify(bk.slice(0,5)))}
+    await db.ref('config').set(clone(cfg));
+    try{await db.ref('adminLog').push({adminUid:me.uid,adminEmail:me.email,action:'config_update',changes:ch.length,time:firebase.database.ServerValue.TIMESTAMP})}catch(e){}
+    orig=clone(cfg);hasRemote=true;refresh();renderBaks();
+    toast('تم النشر ✅ النقاط والحماية تتغير خلال دقيقة');
+  }catch(e){
+    toast(e&&e.code==='PERMISSION_DENIED'?'ما عندك صلاحية الكتابة. أضف قاعدة config في Firebase (انظر setup-steps)':'تعذر النشر: '+(e&&e.message||e));
+    refresh();
+  }
+};
+$('copy').onclick=async function(){try{await navigator.clipboard.writeText(JSON.stringify(cfg,null,2));toast('تم النسخ')}catch(e){toast('تعذر النسخ')}};
+$('reload').onclick=function(){if(diffs().length&&!confirm('ستضيع التغييرات غير المنشورة. متأكد؟'))return;loadCfg().catch(function(e){toast('تعذر التحميل: '+(e&&e.message||e))})};
+
+// ===== الدخول والتحقق من الصلاحية (نفس طريقة لوحة الإدارة) =====
+let loginMsg='';
+$('lbtn').onclick=async function(){
+  $('lerr').textContent='';
+  try{await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}
+  catch(e){$('lerr').textContent='البريد أو كلمة السر غير صحيحة'}
+};
+$('gbtn').onclick=async function(){
+  $('lerr').textContent='';
+  try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+  catch(e){$('lerr').textContent=e.code==='auth/unauthorized-domain'?'أضف نطاق هذا الموقع في Authorized domains داخل Firebase':e.code==='auth/popup-blocked'?'المتصفح منع النافذة، اسمح بالنوافذ المنبثقة وأعد المحاولة':'تعذر الدخول بحساب جوجل ('+(e.code||e.message)+')'}
+};
+$('out').onclick=function(){auth.signOut()};
+auth.onAuthStateChanged(async function(u){
+  if(!u){me=null;$('app').classList.add('hide');$('bar').classList.add('hide');$('login').classList.remove('hide');$('lerr').textContent=loginMsg;loginMsg='';return}
+  try{
+    const s=await db.ref('admins/'+u.uid).once('value');
+    if(!s.exists()||!s.val()){loginMsg='هذا الحساب ليس مشرفًا\nUID: '+u.uid;await auth.signOut();return}
+    me={uid:u.uid,email:u.email};
+    $('who').textContent=u.email||u.uid;
+    $('login').classList.add('hide');$('app').classList.remove('hide');$('bar').classList.remove('hide');
+    await loadCfg();
+  }catch(e){loginMsg='تعذر التحقق من الصلاحية أو تحميل الإعدادات ('+(e&&e.code||e&&e.message||e)+')';await auth.signOut()}
+});
+};
+</script>
+</body>
+</html>
